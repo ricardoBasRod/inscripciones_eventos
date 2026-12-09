@@ -37,6 +37,35 @@ interface CareerProgram {
   area: string;
 }
 
+// Agrega estas interfaces junto a las existentes en statistics.component.ts
+interface PersonOption {
+  key: string;
+  name: string;
+  registration: string;
+  career: string;
+}
+
+interface PersonCourseStat {
+  course: string;
+  sessionDate: string;
+  sessionTime: string;
+  attendanceDate: string;
+  status: 'Asistió' | 'No asistió' | 'Pendiente';
+  notes: string;
+}
+
+interface PersonSummary {
+  name: string;
+  registration: string;
+  career: string;
+  totalEnrolled: number;
+  attended: number;
+  absent: number;
+  pending: number;
+  attendanceRate: number;
+  courses: PersonCourseStat[];
+}
+
 const CAREER_PROGRAMS: CareerProgram[] = [
   { name: 'Ingeniería en Tecnologías Computacionales', code: 'ITC', area: 'Ingeniería y Ciencias' },
   { name: 'Ingeniería en Inteligencia Artificial', code: 'IIA', area: 'Ingeniería y Ciencias' },
@@ -103,6 +132,15 @@ export class StatisticsComponent implements OnInit {
   showMonthlyBreakdown = false;
   expandedCareerAreas = new Set<string>();
 
+  // Propiedades para búsqueda y autocompletado por persona
+  personSearchTerm = '';
+  selectedPersonKey = '';
+  showPersonSuggestions = false;
+  availablePeople: PersonOption[] = [];
+  personSuggestions: PersonOption[] = [];
+  matchingPersonCount = 0;
+  personSummary: PersonSummary | null = null;
+
   readonly monthFormatter = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' });
   private cachedPeriodAttended = 0;
   private cachedPeriodAbsent = 0;
@@ -119,6 +157,14 @@ export class StatisticsComponent implements OnInit {
       next: (response: DatosResponse) => {
         this.tableData = response.data || [];
         this.columns = response.columns || [];
+        this.setInitialDateRange();
+        this.setInitialCareerDateRange();
+        this.refreshStatistics();
+        this.isLoading = false;
+        this.tableData = response.data || [];
+        this.columns = response.columns || [];
+        this.availablePeople = this.getAvailablePeople();
+        this.refreshPersonSuggestions();
         this.setInitialDateRange();
         this.setInitialCareerDateRange();
         this.refreshStatistics();
@@ -258,6 +304,11 @@ export class StatisticsComponent implements OnInit {
     this.cachedCareerRows = programRows;
     this.cachedCareerDetails.clear();
     this.expandedCareerAreas.forEach(area => this.cacheCareerDetails(area));
+
+    if (this.selectedPersonKey) {
+      const selectedPerson = this.availablePeople.find(person => person.key === this.selectedPersonKey);
+      this.personSummary = selectedPerson ? this.buildPersonSummary(selectedPerson) : null;
+    }
   }
 
   private filteredRowsByDate(fromDate: string, toDate: string): Record<string, any>[] {
@@ -415,5 +466,173 @@ export class StatisticsComponent implements OnInit {
     } catch {
       return value;
     }
+  }
+  get nameColumn(): string | null {
+    return this.findColumn([
+      'nombre completo del estudiante o colaborador',
+      'nombre completo',
+      'name',
+      'nombre'
+    ]);
+  }
+
+  get registrationColumn(): string | null {
+    return this.findColumn(['matricula', 'matrícula', 'nomina', 'nómina']);
+  }
+
+  get notesColumn(): string | null {
+    return this.columns.find(column => this.normalize(column) === 'notas_asistencia') || null;
+  }
+
+  get sessionDateColumn(): string | null {
+    return this.columns.find(column => this.normalize(column) === 'fecha del curso') || null;
+  }
+
+  get sessionTimeColumn(): string | null {
+    return this.columns.find(column => this.normalize(column) === 'hora del curso') || null;
+  }
+
+  private getAvailablePeople(): PersonOption[] {
+    if (!this.nameColumn) {
+      return [];
+    }
+
+    const peopleMap = new Map<string, PersonOption>();
+    for (const row of this.tableData) {
+      const rawName = this.value(row, this.nameColumn);
+      const key = this.normalize(rawName);
+      if (!key) {
+        continue;
+      }
+
+      const registration = this.value(row, this.registrationColumn);
+      const career = this.value(row, this.careerColumn);
+
+      if (!peopleMap.has(key)) {
+        peopleMap.set(key, {
+          key,
+          name: rawName,
+          registration,
+          career
+        });
+      } else {
+        const existing = peopleMap.get(key)!;
+        if (!existing.registration && registration) {
+          existing.registration = registration;
+        }
+        if (!existing.career && career) {
+          existing.career = career;
+        }
+      }
+    }
+
+    return [...peopleMap.values()].sort((a, b) =>
+      a.name.localeCompare(b.name, 'es', { sensitivity: 'base' })
+    );
+  }
+
+  refreshPersonSuggestions(): void {
+    const term = this.normalize(this.personSearchTerm.trim());
+    const matches = this.availablePeople.filter(person => {
+      if (!term) {
+        return true;
+      }
+      const searchable = `${person.name} ${person.registration} ${person.career}`;
+      return this.normalize(searchable).includes(term);
+    });
+
+    this.matchingPersonCount = matches.length;
+    this.personSuggestions = matches.slice(0, 25);
+  }
+
+  onPersonSearchChange(): void {
+    this.selectedPersonKey = '';
+    this.personSummary = null;
+    this.showPersonSuggestions = true;
+    this.refreshPersonSuggestions();
+
+    // Si el usuario escribe el nombre exacto sin hacer clic en la sugerencia, lo selecciona automáticamente
+    const normalizedInput = this.normalize(this.personSearchTerm.trim());
+    if (normalizedInput) {
+      const exactMatch = this.availablePeople.find(
+        person => this.normalize(person.name) === normalizedInput
+      );
+      if (exactMatch) {
+        this.selectedPersonKey = exactMatch.key;
+        this.personSummary = this.buildPersonSummary(exactMatch);
+      }
+    }
+  }
+
+  choosePerson(person: PersonOption): void {
+    this.personSearchTerm = person.name;
+    this.selectedPersonKey = person.key;
+    this.showPersonSuggestions = false;
+    this.personSummary = this.buildPersonSummary(person);
+  }
+
+  clearPersonSelection(): void {
+    this.personSearchTerm = '';
+    this.selectedPersonKey = '';
+    this.personSummary = null;
+    this.refreshPersonSuggestions();
+  }
+
+  private buildPersonSummary(person: PersonOption): PersonSummary {
+    const matchingRows = this.tableData.filter(row => {
+      const rowName = this.normalize(this.value(row, this.nameColumn));
+      return rowName === person.key;
+    });
+
+    let attended = 0;
+    let absent = 0;
+    let pending = 0;
+
+    const courses: PersonCourseStat[] = matchingRows.map(row => {
+      const isAtt = this.isAttended(row);
+      const isAbs = this.isAbsent(row);
+      let status: 'Asistió' | 'No asistió' | 'Pendiente' = 'Pendiente';
+
+      if (isAtt) {
+        attended++;
+        status = 'Asistió';
+      } else if (isAbs) {
+        absent++;
+        status = 'No asistió';
+      } else {
+        pending++;
+      }
+
+      return {
+        course: this.value(row, this.courseColumn) || 'Sin curso',
+        sessionDate: this.value(row, this.sessionDateColumn) || '—',
+        sessionTime: this.value(row, this.sessionTimeColumn) || '—',
+        attendanceDate: this.value(row, this.dateColumn) || '—',
+        status,
+        notes: this.value(row, this.notesColumn) || '—'
+      };
+    });
+
+    const totalEnrolled = matchingRows.length;
+    const registration =
+      person.registration ||
+      matchingRows.map(r => this.value(r, this.registrationColumn)).find(Boolean) ||
+      '—';
+    const career =
+      person.career ||
+      matchingRows.map(r => this.value(r, this.careerColumn)).find(Boolean) ||
+      '—';
+
+    return {
+      name: person.name,
+      registration,
+      career,
+      totalEnrolled,
+      attended,
+      absent,
+      pending,
+      attendanceRate: this.percentage(attended, totalEnrolled),
+      courses
+    };
   }
 }

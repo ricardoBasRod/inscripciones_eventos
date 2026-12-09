@@ -29,4 +29,165 @@ select, input[type='date'] { min-width: 190px; padding: 0.55rem 0.65rem; border:
 .career-detail-row td:first-child { padding-left: 2rem; }
 .date-controls { display: flex; gap: 0.5rem; }
 .compact { padding: 1rem; }
+.person-search-row {
+  margin-bottom: 1rem;
+}
+
+.person-search-box {
+  max-width: 520px;
+}
+
+.person-search-box label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #64727a;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.autocomplete-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.autocomplete-wrap input {
+  width: 100%;
+  padding: 0.6rem 2.2rem 0.6rem 0.7rem;
+  border: 1px solid #c7d1cd;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #24323d;
+  font: inherit;
+}
+
+.autocomplete-wrap input:focus {
+  outline: 2px solid #d99876;
+  outline-offset: 1px;
+}
+
+.clear-btn {
+  position: absolute;
+  right: 0.45rem;
+  border: 0;
+  background: transparent;
+  color: #64727a;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clear-btn:hover {
+  color: #24323d;
+}
+
+.person-suggestions {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  left: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid #c7d1cd;
+  border-radius: 0.25rem;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(37, 50, 61, 0.12);
+  list-style: none;
+}
+
+.person-suggestions button {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 0.2rem;
+  background: #fff;
+  color: #24323d;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.person-suggestions button:hover {
+  background: #f4f6f3;
+}
+
+.suggestion-name {
+  font-weight: 700;
+}
+
+.suggestion-meta {
+  color: #64727a;
+  font-size: 0.85rem;
+}
+
+.suggestion-limit {
+  margin: 0.35rem 0 0;
+  color: #64727a;
+  font-size: 0.82rem;
+}
+
+.person-stats-content {
+  margin-top: 1rem;
+}
+
+.person-title {
+  margin: 0 0 0.25rem;
+  color: #24323d;
+  font-size: 1.25rem;
+}
+
+.person-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.kpi-card {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #d9dfdc;
+  border-radius: 0.3rem;
+  background: #f8faf8;
+}
+
+.kpi-label {
+  display: block;
+  color: #64727a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.kpi-value {
+  display: block;
+  margin-top: 0.25rem;
+  color: #24323d;
+  font-size: 1.35rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-attended {
+  background: #edf8f0;
+  color: #285e3c;
+}
+
+.status-absent {
+  background: #fff0ed;
+  color: #8f2929;
+}
+
+.status-pending {
+  background: #fff8e8;
+  color: #72551d;
+}
 @media (max-width: 640px) { .page-heading { padding: 1.5rem 0.75rem 1rem; } .content-section { padding: 0 0.75rem 1.5rem; } .panel-heading, .date-controls { align-items: stretch; flex-direction: column; } select, input[type='date'] { width: 100%; } }
