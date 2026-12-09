@@ -8,6 +8,17 @@ Las sesiones disponibles se obtienen de las columnas `Fecha del curso` y `Hora d
 
 La sección de estadísticas permite consultar asistencias, inasistencias y total de inscripciones entre fechas usando `fecha_asistencia`, con un desglose mensual por curso. La estadística por carrera tiene un rango de fechas independiente, inicialmente del 1 de enero al 31 de diciembre del año actual.
 
+### Estadísticas por persona
+
+En la sección **Estadísticas**, usa el campo **Buscar persona** para localizar a una persona por nombre, matrícula o carrera. Al seleccionar una coincidencia se muestra:
+
+- Matrícula o nómina y carrera.
+- Cantidad de clases inscritas, asistencias, inasistencias y registros pendientes.
+- Porcentaje de asistencia calculado con base en las clases inscritas.
+- Historial de cursos, talleres o webinars con fecha y hora de sesión, fecha de asistencia, estado y notas.
+
+El estado se marca como **Asistió**, **No asistió** o **Pendiente** según la información registrada en el Excel. Si no existe la columna de asistencia, los conteos y el porcentaje se muestran como `N/D`.
+
 ## Requisitos previos
 
 Instala estos programas antes de configurar el proyecto:
