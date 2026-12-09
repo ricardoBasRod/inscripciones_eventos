@@ -119,5 +119,148 @@
         </table>
       </div>
     </section>
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">Detalle individual</p>
+          <h2>Estadísticas por persona</h2>
+        </div>
+      </div>
+
+      <p *ngIf="!nameColumn" class="data-warning">
+        No se encontró una columna de nombre en los registros.
+      </p>
+
+      <div *ngIf="nameColumn" class="person-search-row">
+        <div class="person-search-box">
+          <label for="person-search">Buscar persona (nombre o matrícula)</label>
+          <div class="autocomplete-wrap">
+            <input
+              id="person-search"
+              type="text"
+              autocomplete="off"
+              placeholder="Escribe un nombre o matrícula..."
+              [(ngModel)]="personSearchTerm"
+              (ngModelChange)="onPersonSearchChange()"
+              (focus)="showPersonSuggestions = true; refreshPersonSuggestions()"
+              (blur)="showPersonSuggestions = false"
+              aria-autocomplete="list"
+              aria-controls="person-suggestions"
+            />
+            <button
+              *ngIf="personSearchTerm"
+              type="button"
+              class="clear-btn"
+              (mousedown)="$event.preventDefault()"
+              (click)="clearPersonSelection()"
+              aria-label="Limpiar búsqueda de persona"
+            >
+              ×
+            </button>
+
+            <ul
+              *ngIf="showPersonSuggestions && personSuggestions.length"
+              id="person-suggestions"
+              class="person-suggestions"
+              role="listbox"
+            >
+              <li *ngFor="let person of personSuggestions">
+                <button
+                  type="button"
+                  role="option"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="choosePerson(person)"
+                >
+                  <span class="suggestion-name">{{ person.name }}</span>
+                  <span *ngIf="person.registration" class="suggestion-meta"> · {{ person.registration }}</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <p *ngIf="showPersonSuggestions && matchingPersonCount > personSuggestions.length" class="suggestion-limit">
+            Mostrando {{ personSuggestions.length }} de {{ matchingPersonCount }} coincidencias. Escribe más para filtrar.
+          </p>
+          <p *ngIf="showPersonSuggestions && personSearchTerm && matchingPersonCount === 0" class="suggestion-limit">
+            No se encontraron personas con ese criterio.
+          </p>
+        </div>
+      </div>
+
+      <div *ngIf="personSummary" class="person-stats-content">
+        <div class="person-meta-header">
+          <div>
+            <h3 class="person-title">{{ personSummary.name }}</h3>
+            <p class="progress-caption">
+              Matrícula/Nómina: <strong>{{ personSummary.registration }}</strong> · Carrera/Área: <strong>{{ personSummary.career }}</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="person-kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Clases inscritas</span>
+            <strong class="kpi-value">{{ personSummary.totalEnrolled }}</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Asistencias</span>
+            <strong class="kpi-value">{{ attendanceAvailable ? personSummary.attended : 'N/D' }}</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Inasistencias</span>
+            <strong class="kpi-value">{{ attendanceAvailable ? personSummary.absent : 'N/D' }}</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pendientes</span>
+            <strong class="kpi-value">{{ attendanceAvailable ? personSummary.pending : 'N/D' }}</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">% Asistencia</span>
+            <strong class="kpi-value">
+              <ng-container *ngIf="attendanceAvailable">{{ personSummary.attendanceRate | number:'1.0-1' }}%</ng-container>
+              <ng-container *ngIf="!attendanceAvailable">N/D</ng-container>
+            </strong>
+          </div>
+        </div>
+
+        <div class="monthly-table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Curso / Taller / Webinar</th>
+                <th>Fecha sesión</th>
+                <th>Hora sesión</th>
+                <th>Fecha asistencia</th>
+                <th>Estado</th>
+                <th>Notas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of personSummary.courses">
+                <td>{{ item.course }}</td>
+                <td>{{ item.sessionDate }}</td>
+                <td>{{ item.sessionTime }}</td>
+                <td>{{ item.attendanceDate }}</td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-attended]="item.status === 'Asistió'"
+                    [class.status-absent]="item.status === 'No asistió'"
+                    [class.status-pending]="item.status === 'Pendiente'"
+                  >
+                    {{ item.status }}
+                  </span>
+                </td>
+                <td>{{ item.notes }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p *ngIf="nameColumn && !personSummary && availablePeople.length > 0" class="progress-caption">
+        Escribe y selecciona una persona de la lista para ver el historial de todas sus clases.
+      </p>
+    </section>
   </ng-container>
 </section>
