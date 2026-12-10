@@ -105,8 +105,8 @@ En otra terminal, inicia el frontend con `.\run-frontend.bat`. Sin `--mock-data`
 | Archivo | Uso |
 | --- | --- |
 | `database.xlsx` | Excel maestro predeterminado para el modo normal. Las cargas y el pase de lista escriben sus cambios en este archivo cuando no se usa `--mock-data`. |
-| `mock_data.xlsx` | Excel maestro con registros sintéticos. Se selecciona con `.\start.bat --mock-data` y recibe los cambios hechos durante las pruebas en modo mock. |
-| `mock_upload_course_schedule.xlsx` | Archivo listo para probar la carga actual: contiene 10 registros sintéticos nuevos y conserva las columnas del Excel de origen. El campo del curso usa el formato `SW0002 - WEBINAR Solidworks diseño básico CSWA - miércoles 15 de abril 2026 - 3:00 pm`; al importarlo, el nombre se separa de `Fecha del curso` y `Hora del curso`. |
+| `mock_data.xlsx` | Excel maestro con registros sintéticos. Cada curso tiene dos fechas compartidas entre sus inscritos. Se selecciona con `.\start.bat --mock-data` y recibe los cambios hechos durante las pruebas en modo mock. |
+| `mock_upload_course_schedule.xlsx` | Archivo listo para probar la carga actual: contiene 10 registros sintéticos, cinco para el 1 de abril de 2026 y cinco para el 5 de diciembre de 2026. El campo del curso usa el formato `SW0002 - WEBINAR Solidworks diseño básico CSWA - miércoles 1 de abril 2026 - 3:00 pm`; al importarlo, el nombre se separa de `Fecha del curso` y `Hora del curso`. |
 | `mock_upload.xlsx` | Archivo de prueba anterior. No usar con la carga actual: no incluye `fecha_asistencia` y los cursos no tienen fecha y hora concatenadas en el formato requerido. |
 
 En la toma de asistencia, primero se elige el curso y luego se puede buscar y seleccionar una sesión por fecha y hora. Esas opciones se leen de `Fecha del curso` y `Hora del curso`, columnas que se crean al cargar inscripciones con el formato nuevo.

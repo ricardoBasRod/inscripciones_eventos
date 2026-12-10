@@ -50,6 +50,18 @@
         <input type="text" placeholder="Buscar por nombre o matrícula" [(ngModel)]="searchTerm" />
         <input type="text" placeholder="Buscar por curso" [(ngModel)]="searchCourseTerm" />
       </div>
+      <div class="date-filters">
+        <label for="course-date-from">Fecha de inicio</label>
+        <input id="course-date-from" type="date" [(ngModel)]="courseDateFrom" [disabled]="!courseDateColumn" />
+        <label for="course-date-to">Fecha fin</label>
+        <input id="course-date-to" type="date" [(ngModel)]="courseDateTo" [disabled]="!courseDateColumn" />
+      </div>
+      <p *ngIf="!courseDateColumn" class="date-filter-message" role="status">
+        No se encontró la columna “Fecha del curso”; el filtro por fechas no está disponible.
+      </p>
+      <p *ngIf="courseDateRangeInvalid" class="date-filter-message" role="alert">
+        La fecha de inicio no puede ser posterior a la fecha fin.
+      </p>
       <div #topScroll class="top-scroll" (scroll)="syncTableScroll($event)" aria-label="Desplazamiento horizontal de la tabla">
         <div class="top-scroll-spacer"></div>
       </div>

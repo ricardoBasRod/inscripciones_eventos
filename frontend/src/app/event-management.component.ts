@@ -38,6 +38,8 @@ export class EventManagementComponent implements OnInit {
   isUploading = false;
   searchTerm = '';
   searchCourseTerm = '';
+  courseDateFrom = '';
+  courseDateTo = '';
   tableData: Record<string, any>[] = [];
   columns: string[] = [];
   error: string | null = null;
@@ -47,7 +49,16 @@ export class EventManagementComponent implements OnInit {
   constructor(private dataService: DataService) {}
 
   ngOnInit(): void {
+    this.setInitialCourseDateRange();
     this.loadData();
+  }
+
+  get courseDateColumn(): string | null {
+    return this.columns.find(column => this.normalizeSearchValue(column.trim()) === 'fecha del curso') || null;
+  }
+
+  get courseDateRangeInvalid(): boolean {
+    return !!this.courseDateFrom && !!this.courseDateTo && this.courseDateFrom > this.courseDateTo;
   }
 
   loadData(): void {
@@ -185,7 +196,17 @@ export class EventManagementComponent implements OnInit {
       ));
     }
 
-    return filteredData;
+    const dateColumn = this.courseDateColumn;
+    if (!dateColumn || this.courseDateRangeInvalid) {
+      return this.courseDateRangeInvalid ? [] : filteredData;
+    }
+
+    return filteredData.filter(row => {
+      const date = this.normalizeCourseDate(row[dateColumn]);
+      return !!date &&
+        (!this.courseDateFrom || date >= this.courseDateFrom) &&
+        (!this.courseDateTo || date <= this.courseDateTo);
+    });
   }
 
   shouldShowColumnToggle(column: string): boolean {
@@ -203,5 +224,47 @@ export class EventManagementComponent implements OnInit {
 
   private normalizeSearchValue(value: string): string {
     return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  private setInitialCourseDateRange(): void {
+    const year = new Date().getFullYear();
+    this.courseDateFrom = `${year}-01-01`;
+    this.courseDateTo = `${year}-12-31`;
+  }
+
+  private normalizeCourseDate(value: unknown): string | null {
+    if (value instanceof Date) {
+      return Number.isNaN(value.getTime())
+        ? null
+        : this.toDateKey(value.getFullYear(), value.getMonth() + 1, value.getDate());
+    }
+    if (value === null || value === undefined) {
+      return null;
+    }
+
+    const text = String(value).trim();
+    const isoDate = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (isoDate) {
+      return this.toDateKey(Number(isoDate[1]), Number(isoDate[2]), Number(isoDate[3]));
+    }
+
+    const localDate = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})/);
+    if (localDate) {
+      const year = Number(localDate[3].length === 2 ? `20${localDate[3]}` : localDate[3]);
+      return this.toDateKey(year, Number(localDate[2]), Number(localDate[1]));
+    }
+
+    const parsedDate = new Date(text);
+    return Number.isNaN(parsedDate.getTime())
+      ? null
+      : this.toDateKey(parsedDate.getFullYear(), parsedDate.getMonth() + 1, parsedDate.getDate());
+  }
+
+  private toDateKey(year: number, month: number, day: number): string | null {
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      return null;
+    }
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   }
 }

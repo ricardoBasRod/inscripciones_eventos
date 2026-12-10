@@ -35,6 +35,11 @@ h1 { margin-bottom: 0.5rem; color: #24323d; font-size: clamp(2rem, 5vw, 3.4rem);
 .record-count { color: #64727a; font-size: 0.9rem; font-weight: 700; }
 .search-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; padding: 0.25rem 1rem 0.75rem; }
 .search-bar input { flex: 1; min-width: 180px; padding: 0.65rem; border: 1px solid #c7d1cd; border-radius: 0.25rem; color: #24323d; font: inherit; }
+.date-filters { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding: 0 1rem 0.75rem; }
+.date-filters label { color: #64727a; font-size: 0.9rem; font-weight: 700; }
+.date-filters input { min-width: 10rem; padding: 0.55rem; border: 1px solid #c7d1cd; border-radius: 0.25rem; color: #24323d; font: inherit; }
+.date-filters input:focus { outline: 2px solid #d99876; outline-offset: 1px; }
+.date-filter-message { padding: 0 1rem 0.75rem; color: #8f2929; }
 .search-bar input:focus { outline: 2px solid #d99876; outline-offset: 1px; }
 .top-scroll { margin: 0 1rem 0.25rem; overflow-x: auto; overflow-y: hidden; }
 .top-scroll-spacer { width: 1050px; height: 1px; }
