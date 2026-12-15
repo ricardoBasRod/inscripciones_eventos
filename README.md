@@ -19,6 +19,11 @@ En la sección **Estadísticas**, usa el campo **Buscar persona** para localizar
 
 El estado se marca como **Asistió**, **No asistió** o **Pendiente** según la información registrada en el Excel. Si no existe la columna de asistencia, los conteos y el porcentaje se muestran como `N/D`.
 
+## Documentación
+
+- [Guía de usuario](GUIA_USUARIO.md): instalación, ejecución, carga, filtros, asistencia y estadísticas.
+- [Documentación técnica](DOCUMENTACION_TECNICA.md): arquitectura, backend, frontend, datos y endpoints.
+
 ## Requisitos previos
 
 Instala estos programas antes de configurar el proyecto:
